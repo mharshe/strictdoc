@@ -1,0 +1,42 @@
+[DOCUMENT]
+TITLE: Test doc
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+  FIELDS:
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VIEW_STYLE
+    TYPE: String
+    REQUIRED: False
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: UID
+    TYPE: String
+    REQUIRED: False
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+
+[[SECTION]]
+TITLE: Tabular section
+VIEW_STYLE: Table_List
+
+[REQUIREMENT]
+UID: TABLE-1
+STATEMENT: Tabular statement
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Regular section
+
+[REQUIREMENT]
+UID: REGULAR-1
+STATEMENT: Regular statement
+
+[[/SECTION]]

@@ -1,0 +1,17 @@
+#
+# Verify that VIEW_STYLE: Table_List on an individual section renders only that
+# section as a table, while sibling sections keep the regular node rendering.
+#
+
+RUN: %strictdoc export %S --output-dir %T | filecheck %s --dump-input=fail
+CHECK: Export completed.
+
+RUN: %cat %T/html/%THIS_TEST_FOLDER/input.sdoc.html | filecheck %s --dump-input=fail --check-prefix CHECK-HTML
+
+CHECK-HTML: Tabular section
+CHECK-HTML: <sdoc-section-table
+CHECK-HTML: <td>TABLE-1</td>
+CHECK-HTML-NEXT: <td>Tabular statement</td>
+CHECK-HTML: Regular section
+CHECK-HTML-NOT: <sdoc-section-table
+CHECK-HTML: Regular statement

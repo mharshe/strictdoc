@@ -73,3 +73,75 @@ def test_table_style_does_not_trigger_table_list():
         for row in section.section_contents
         if isinstance(row, SDocNode)
     )
+
+
+MIXED_SDOC = """\
+[DOCUMENT]
+TITLE: Test Doc
+
+[GRAMMAR]
+ELEMENTS:
+- TAG: SECTION
+  PROPERTIES:
+    IS_COMPOSITE: True
+  FIELDS:
+  - TITLE: TITLE
+    TYPE: String
+    REQUIRED: True
+  - TITLE: VIEW_STYLE
+    TYPE: String
+    REQUIRED: False
+- TAG: REQUIREMENT
+  FIELDS:
+  - TITLE: STATEMENT
+    TYPE: String
+    REQUIRED: True
+
+[[SECTION]]
+TITLE: Table section
+VIEW_STYLE: Table_List
+
+[REQUIREMENT]
+STATEMENT: A
+
+[[/SECTION]]
+
+[[SECTION]]
+TITLE: Default section
+
+[REQUIREMENT]
+STATEMENT: B
+
+[[/SECTION]]
+"""
+
+
+def test_per_section_view_style_field():
+    document = SDReader().read(MIXED_SDOC)
+    table_section, default_section = document.section_contents
+    assert isinstance(table_section, SDocNode)
+    assert isinstance(default_section, SDocNode)
+
+    assert table_section.is_table_section()
+    assert not default_section.is_table_section()
+    assert all(
+        not row.is_table_section_row()
+        for row in default_section.section_contents
+        if isinstance(row, SDocNode)
+    )
+
+
+def test_section_field_overrides_grammar_style():
+    sdoc = (
+        INPUT_SDOC.format(style="Table_List")
+        .replace(
+            "  - TITLE: TITLE\n    TYPE: String\n    REQUIRED: True\n",
+            "  - TITLE: TITLE\n    TYPE: String\n    REQUIRED: True\n"
+            "  - TITLE: VIEW_STYLE\n    TYPE: String\n    REQUIRED: False\n",
+            1,
+        )
+        .replace("TITLE: Section\n", "TITLE: Section\nVIEW_STYLE: Default\n")
+    )
+    section = SDReader().read(sdoc).section_contents[0]
+    assert isinstance(section, SDocNode)
+    assert not section.is_table_section()

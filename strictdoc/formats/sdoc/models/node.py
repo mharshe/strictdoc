@@ -518,11 +518,16 @@ class SDocNode(SDocNodeIF):
 
     def is_table_section(self) -> bool:
         """
-        A section is rendered as a table of its requirements when the SECTION
-        grammar element is explicitly declared with VIEW_STYLE: Table_List.
+        A section is rendered as a table of its requirements when its
+        VIEW_STYLE field is Table_List. If the section has no such field or the
+        field is empty, the SECTION grammar element's VIEW_STYLE property is
+        used instead.
         """
         if self.node_type != "SECTION":
             return False
+        style = self.get_meta_field_value_by_title("VIEW_STYLE")
+        if style is not None and style.strip() != "":
+            return style.strip().lower() == "table_list"
         document = assert_cast(self.get_document(), SDocDocumentIF)
         grammar = assert_cast(document.grammar, DocumentGrammar)
         element: GrammarElement = grammar.elements_by_type[self.node_type]
