@@ -1,0 +1,23 @@
+#
+# Verify that a section whose grammar element declares VIEW_STYLE: Table_List
+# renders its requirements as a table: one column per field name, one row per
+# requirement.
+#
+
+RUN: %strictdoc export %S --output-dir %T | filecheck %s --dump-input=fail
+CHECK: Export completed.
+
+RUN: %cat %T/html/%THIS_TEST_FOLDER/input.sdoc.html | filecheck %s --dump-input=fail --check-prefix CHECK-HTML
+
+CHECK-HTML: <sdoc-section-table
+CHECK-HTML: <th scope="col">UID</th>
+CHECK-HTML-NEXT: <th scope="col">STATEMENT</th>
+CHECK-HTML-NEXT: <th scope="col">STATUS</th>
+CHECK-HTML: <tr id="REQ-1"
+CHECK-HTML-NEXT: <td>REQ-1</td>
+CHECK-HTML-NEXT: <td>First statement</td>
+CHECK-HTML-NEXT: <td>Draft</td>
+CHECK-HTML: <tr id="REQ-2"
+CHECK-HTML-NEXT: <td>REQ-2</td>
+CHECK-HTML-NEXT: <td>Second statement</td>
+CHECK-HTML-NEXT: <td></td>

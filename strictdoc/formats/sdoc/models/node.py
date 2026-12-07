@@ -5,7 +5,7 @@
 from collections import OrderedDict
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Generator, List, Optional, Tuple, Union
+from typing import Any, Dict, Generator, List, Optional, Tuple, Union
 
 from strictdoc.formats.sdoc.document_reference import DocumentReference
 from strictdoc.formats.sdoc.models.anchor import Anchor
@@ -515,6 +515,48 @@ class SDocNode(SDocNodeIF):
         if node_style := element.get_view_style():
             return node_style
         return document.config.get_requirement_style_mode()
+
+    def is_table_section(self) -> bool:
+        """
+        A section is rendered as a table of its requirements when the SECTION
+        grammar element is explicitly declared with VIEW_STYLE: Table_List.
+        """
+        if self.node_type != "SECTION":
+            return False
+        document = assert_cast(self.get_document(), SDocDocumentIF)
+        grammar = assert_cast(document.grammar, DocumentGrammar)
+        element: GrammarElement = grammar.elements_by_type[self.node_type]
+        return element.property_view_style_lower == "table_list"
+
+    def is_table_section_row(self) -> bool:
+        """
+        True for a requirement-like node that is a direct child of a table
+        section and is therefore rendered as a row of the parent's table.
+        """
+        return (
+            self.is_normative_node()
+            and isinstance(self.parent, SDocNode)
+            and self.parent.is_table_section()
+        )
+
+    def get_table_section_rows(self) -> List["SDocNode"]:
+        return [
+            node_
+            for node_ in self.section_contents
+            if isinstance(node_, SDocNode) and node_.is_table_section_row()
+        ]
+
+    def get_table_section_columns(self) -> List[Tuple[str, str]]:
+        """
+        Returns (field_name, human_title) for every field used by at least
+        one row, in order of first appearance.
+        """
+        columns: Dict[str, str] = {}
+        for row in self.get_table_section_rows():
+            for field_name in row.ordered_fields_lookup:
+                if field_name not in columns:
+                    columns[field_name] = row.get_field_human_title(field_name)
+        return list(columns.items())
 
     def get_content_field_name(self) -> str:
         document = assert_cast(self.get_document(), SDocDocumentIF)

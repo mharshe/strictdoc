@@ -515,3 +515,26 @@ sdoc-section + sdoc-section sdoc-section-title {
   color: var(--requirement-label-color);
   white-space: nowrap;
 }
+
+/* Section rendered as a table of its requirements (SECTION VIEW_STYLE: Table) */
+sdoc-section-table {
+  display: block;
+  overflow-x: auto;
+  margin: 8px 0 16px;
+}
+table.sdoc-section-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+table.sdoc-section-table th,
+table.sdoc-section-table td {
+  border: 1px solid #ddd;
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+table.sdoc-section-table th {
+  background: #f4f4f4;
+  font-weight: 600;
+}

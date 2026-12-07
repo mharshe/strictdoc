@@ -34,7 +34,9 @@
   {% set truncated_statement = false %}
   {% include "components/node_field/title/index.jinja" %}
 
-  {% if user_requirement_style == 'narrative' %}
+  {% if sdoc_entity.is_table_section is defined and sdoc_entity.is_table_section() %}
+    {% include "components/section_table/index.jinja" %}
+  {% elif user_requirement_style == 'narrative' %}
     {#
       If no title, "meta" must not hang, therefore:
           add .html2pdf4doc-no-hanging to .node_fields_group-secondary.

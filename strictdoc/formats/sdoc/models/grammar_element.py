@@ -271,6 +271,7 @@ class GrammarElement:
             "Simple",
             "Inline",
             "Table",
+            "Table_List",
             "Zebra",
         )
         self.property_view_style: Optional[str] = (

@@ -1,5 +1,7 @@
 {%- if node.is_document_node() %}
   {% include "components/section/index_extends_node.jinja" %}
+{%- elif node.is_content_node() and node.is_table_section_row() %}
+  {# Rendered as a row of the parent section's table. #}
 {%- elif node.is_content_node() %}
   {# FIXME: Remove this commented out code. #}
   {# {%- if node.is_text_node() %}

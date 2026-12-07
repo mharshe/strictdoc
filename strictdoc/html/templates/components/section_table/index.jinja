@@ -1,0 +1,36 @@
+{#
+  In this template:
+  sdoc_entity = section with is_table_section() == True
+
+  Renders all requirements that are direct children of the section as a table:
+  one column per field name, one row per requirement.
+#}
+{%- set table_rows = sdoc_entity.get_table_section_rows() -%}
+{%- set table_columns = sdoc_entity.get_table_section_columns() -%}
+{%- if table_rows %}
+<sdoc-section-table data-testid="section-table">
+  <table class="sdoc-section-table">
+    <thead>
+      <tr>
+        {%- for field_name, human_title in table_columns %}
+        <th scope="col">{{ human_title }}</th>
+        {%- endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for row in table_rows %}
+      <tr id="{{ view_object.render_local_anchor(row) }}" data-testid="section-table-row">
+        {%- for field_name, _ in table_columns %}
+        <td>
+          {%- for field in row.ordered_fields_lookup.get(field_name, []) -%}
+            {%- if not loop.first %}<br/>{% endif -%}
+            {{- field.get_text_value() -}}
+          {%- endfor -%}
+        </td>
+        {%- endfor %}
+      </tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+</sdoc-section-table>
+{%- endif %}
